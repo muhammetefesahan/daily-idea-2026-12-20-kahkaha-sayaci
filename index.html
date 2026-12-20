@@ -1,0 +1,686 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0709">
+  <title>Kahkaha Sayacı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --ink: #0d0709; --ink2: #1a0d10; --border: #3a1a1e; --cream: #fff1d2;
+  --gold: #ffcf3a; --red: #c8322b; --teal: #5fd7ff; --green: #5fcf7a; --orange: #ff8a3d;
+  --soft: #c9b9a0; --kirmizi-yazi: #ff8f86;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ink); color: var(--cream); font-family: Rubik, system-ui, sans-serif; }
+header { padding: 22px 28px 6px; }
+h1 { margin: 0; font-size: 30px; font-weight: 800; color: var(--gold); }
+header p { margin: 6px 0 0; color: var(--soft); max-width: 900px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding: 14px 28px 28px; align-items: start; }
+.sol, .sag { min-width: 0; }
+.kart { background: var(--ink2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+.kart.vurgu { border-color: var(--gold); }
+.kart h2 { margin: 0 0 12px; font-size: 18px; color: var(--gold); }
+.not { color: var(--soft); font-size: 13px; margin: 10px 0 0; line-height: 1.45; }
+.not b { color: var(--cream); }
+.uyari { color: var(--kirmizi-yazi); font-size: 13px; margin: -4px 0 10px; }
+.baslik { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.baslik h2 { margin: 0; }
+
+button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 9px 14px; cursor: pointer; background: var(--gold); color: var(--ink); }
+label output { color: var(--cream); font-weight: 600; }
+.iki-sutun { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.dugmeler { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.rozet { border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 600; background: var(--border); color: var(--soft); }
+.rozet.canli { background: var(--red); color: var(--cream); }
+canvas { display: block; width: 100%; border-radius: 12px; background: #050304; }
+.uyari { margin: 0 0 12px; }
+
+.sure-satir { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.saat { font-family: ui-monospace, Menlo, monospace; font-size: 30px; font-weight: 700; color: var(--gold); }
+.canli-sayi { color: var(--soft); }
+.canli-sayi b { color: var(--cream); font-size: 26px; }
+button.buyuk { width: 100%; font-size: 22px; padding: 16px; margin-top: 14px; transition: transform .08s; }
+button.buyuk:active { transform: scale(.98); }
+button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+button.parla { box-shadow: 0 0 0 4px rgba(255, 207, 58, .35); }
+
+.kutular { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.kutu { background: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: grid; gap: 4px; min-width: 0; }
+.kutu span { font-size: 12px; color: var(--soft); }
+.kutu b { font-size: 22px; color: var(--cream); white-space: nowrap; }
+
+.lejant { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--soft); margin-top: 10px; }
+.lejant i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+.l-kahkaha { background: var(--gold); } .l-dokunus { background: var(--teal); } .l-olu { background: rgba(200, 50, 43, .55); }
+
+.tablo-kutu { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--soft); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+td { padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td input { padding: 4px 8px; width: 140px; }
+tr.en-iyi td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+tr.en-kotu td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+.cubuk { display: inline-block; height: 8px; border-radius: 4px; background: var(--gold); margin-right: 8px; vertical-align: 1px; }
+tr.en-iyi .cubuk { background: var(--green); } tr.en-kotu .cubuk { background: var(--red); }
+.kopya-not { display: block; }
+
+@media (max-width: 1000px) {
+  main { display: flex; flex-direction: column; align-items: stretch; padding: 12px 16px 24px; }
+  header { padding: 18px 16px 4px; }
+  .sol, .sag { display: contents; }
+  #dinleKart { order: 1; } #sonucKart { order: 2; } #cizelgeKart { order: 3; } #bolumKart { order: 4; } #ayarKart { order: 5; } #gizlilikKart { order: 6; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 26px; }
+  .iki-sutun { grid-template-columns: 1fr; gap: 0; }
+  .kutular { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gizle-dar { display: none; }
+  td, th { padding: 6px 5px; }
+  td input { width: 88px; }
+}
+
+input { font: inherit; color: var(--cream); background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+input:focus, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+input[type=range] { width: 100%; padding: 0; border: 0; background: none; accent-color: var(--gold); }
+label { display: grid; gap: 6px; font-size: 14px; color: var(--soft); margin-bottom: 12px; align-content: start; }
+.ikinci { background: var(--ink); color: var(--cream); border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+  <header>
+    <h1>😂 Kahkaha Sayacı</h1>
+    <p>Sahnedeyken telefonu bir kenara koy: salonun sesini dinleyip kahkahaları sayıyor. Gösteri bitince hangi bölümde dakikada kaç kahkaha aldığını, en uzun sessizliğin nerede olduğunu ve hangi esprinin en çok güldürdüğünü gösteriyor.</p>
+  </header>
+
+  <main>
+    <section class="sol">
+      <div class="kart vurgu" id="dinleKart">
+        <div class="baslik">
+          <h2>1. Gösteriyi dinle</h2>
+          <span class="rozet" id="durum">Hazır</span>
+        </div>
+        <div class="dugmeler" id="baslatDugmeleri">
+          <button id="mikBaslat">🎙️ Mikrofonla dinle</button>
+          <button id="elBaslat" class="ikinci">👆 Sadece dokunarak say</button>
+          <button id="ornek" class="ikinci">🎭 Örnek gösteriyi yükle</button>
+        </div>
+        <div class="dugmeler" id="kayitDugmeleri" hidden>
+          <button id="bolum" class="ikinci">🔖 Yeni bölüm başlat</button>
+          <button id="durdur" class="ikinci">⏹ Durdur</button>
+        </div>
+        <p class="uyari" id="mikHata" hidden></p>
+        <div class="sure-satir">
+          <div class="saat" id="sure">0:00</div>
+          <div class="canli-sayi"><b id="canliSayi">0</b> kahkaha</div>
+        </div>
+        <canvas id="canli" width="720" height="200" aria-label="Son 30 saniyenin ses düzeyi"></canvas>
+        <p class="not" id="canliNot">Son 30 saniye. Sarı çizgi salonun sesi, kesik çizgi olağan ses, kırmızı kesik çizgi kahkaha eşiği. Eşiği geçen yerler sarıyla boyanır.</p>
+        <button id="guldu" class="buyuk" disabled>😂 Güldüler!</button>
+        <p class="not">Mikrofon kaçırırsa ya da sadece dokunarak sayıyorsan bu düğmeye (ya da boşluk tuşuna) bas. Mikrofonun zaten bulduğu bir kahkahaya basarsan aynı kahkaha iki kez sayılmaz.</p>
+      </div>
+
+      <div class="kart" id="ayarKart">
+        <h2>Hassasiyet</h2>
+        <label>Kahkaha eşiği: olağan sesin ne kadar üstü?
+          <output id="esikYaz"></output>
+          <input type="range" id="esik" min="4" max="20" step="1">
+        </label>
+        <div class="iki-sutun">
+          <label>En kısa kahkaha
+            <output id="enAzYaz"></output>
+            <input type="range" id="enAz" min="100" max="1500" step="50">
+          </label>
+          <label>Bu kadar arayla gelen sesler tek kahkaha
+            <output id="birlesmeYaz"></output>
+            <input type="range" id="birlesme" min="0" max="1500" step="50">
+          </label>
+        </div>
+        <p class="not">Ayarları değiştirince bütün gösteri yeniden sayılır; kayıt silinmez. Salon kalabalıksa ve alkış çoksa eşiği yükselt; küçük bir salonda düşür.</p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart" id="sonucKart">
+        <div class="baslik">
+          <h2>2. Sonuç</h2>
+          <button id="kopyala" class="ikinci">📋 Özeti kopyala</button>
+        </div>
+        <div class="kutular">
+          <div class="kutu"><span>Kahkaha</span><b id="kSayi">–</b></div>
+          <div class="kutu"><span>Dakikada</span><b id="kDakika">–</b></div>
+          <div class="kutu"><span>En uzun sessizlik</span><b id="kSessiz">–</b></div>
+          <div class="kutu"><span>Gülmeyle geçen</span><b id="kOran">–</b></div>
+        </div>
+        <p class="not" id="ozetCumle"></p>
+        <span class="kopya-not not" id="kopyaNot" hidden></span>
+      </div>
+
+      <div class="kart" id="cizelgeKart">
+        <h2>3. Gösteri çizelgesi</h2>
+        <canvas id="cizelge" width="900" height="260" aria-label="Bütün gösterinin kahkaha çizelgesi"></canvas>
+        <div class="lejant">
+          <span><i class="l-kahkaha"></i>Kahkaha (yüksekliği gücü)</span>
+          <span><i class="l-dokunus"></i>Elle sayılan</span>
+          <span><i class="l-olu"></i>30 sn'den uzun sessizlik</span>
+        </div>
+      </div>
+
+      <div class="kart" id="bolumKart">
+        <h2>4. Bölüm bölüm</h2>
+        <div class="tablo-kutu">
+          <table>
+            <thead><tr><th>Bölüm</th><th>Süre</th><th>Kahkaha</th><th>Dakikada</th><th class="gizle-dar">En uzun ara</th></tr></thead>
+            <tbody id="bolumler"></tbody>
+          </table>
+        </div>
+        <p class="not">Bölüm adlarına tıklayıp değiştirebilirsin. En çok güldüren bölüm yeşil, en az güldüren kırmızı.</p>
+      </div>
+
+      <div class="kart" id="gizlilikKart">
+        <h2>Ses nereye gidiyor?</h2>
+        <p class="not">Hiçbir yere. Sayfa ses kaydetmiyor; her 50 milisaniyede bir yalnızca <b>ne kadar gürültü olduğunu</b> tek bir sayı olarak tutuyor. Bu sayılardan konuşma geri çıkarılamaz. Sayılar sadece senin tarayıcında saklanıyor.</p>
+        <button id="sil" class="ikinci">🗑️ Gösteriyi sil</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+// ---- core.mjs ----
+// Kahkaha Sayacı — hesap çekirdeği (arayüzden bağımsız, test edilebilir)
+// Ses, 50 ms'lik dilimlerin ses düzeyine (dBFS) çevrilir. Odanın "olağan" sesi kayan bir pencerenin
+// alt yüzdeliğiyle izlenir; bunun belirgin üstüne çıkan ve yeterince süren bölümler kahkaha sayılır.
+
+const ADIM = 50;                 // ms, bir ses dilimi
+const VARSAYILAN = {
+  esik: 10,        // dB: olağan sesin bu kadar üstü kahkaha sayılır
+  enAz: 300,       // ms: bundan kısa sesler (öksürük, bardak) sayılmaz
+  birlesme: 400,   // ms: aradaki boşluk bundan kısaysa iki parça tek kahkaha
+  enCok: 15000,    // ms: bundan uzun "kahkaha" aslında oda sesinin değişmesidir, sayılmaz
+  pencere: 10000,  // ms: olağan sesin hesaplandığı geçmiş pencere
+  yuzdelik: 0.5,   // pencerenin ortancası olağan ses sayılır (sahnedeki konuşma)
+  isinma: 5000,    // ms: ilk bu kadar süre odanın sesi öğrenilir, kahkaha aranmaz
+};
+const UZUN_SESSIZLIK = 30000;    // ms: bundan uzun kahkahasız aralıklar "ölü bölge"
+
+// ---------- Ses düzeyi ----------
+function dbFS(ornekler) {
+  let t = 0;
+  for (let i = 0; i < ornekler.length; i++) t += ornekler[i] * ornekler[i];
+  const rms = Math.sqrt(t / Math.max(1, ornekler.length));
+  return 20 * Math.log10(Math.max(rms, 1e-9));
+}
+
+// Her dilim için geçmiş penceredeki ortanca (yalnızca geçmişe bakar). tabanEkle canlı dinlerken
+// diziyi kaldığı yerden uzatır; tabanSerisi baştan hesaplar. İkisi aynı sonucu verir.
+function tabanEkle(db, taban, ayar = VARSAYILAN) {
+  const W = Math.max(1, Math.round(ayar.pencere / ADIM)), adim = 5;
+  for (let i = taban.length; i < db.length; i++) {
+    if (i % adim === 0 || i < adim) {
+      const p = db.slice(Math.max(0, i - W + 1), i + 1).sort((a, b) => a - b);
+      taban.push(p[Math.floor((p.length - 1) * ayar.yuzdelik)]);
+    } else taban.push(taban[i - 1]);
+  }
+  return taban;
+}
+function tabanSerisi(db, ayar = VARSAYILAN) { return tabanEkle(db, [], ayar); }
+
+// ---------- Kahkaha bulma ----------
+function olaylarBul(db, ayar = VARSAYILAN, taban = tabanSerisi(db, ayar)) {
+  const parcalar = [];
+  let bas = -1;
+  for (let i = 0; i <= db.length; i++) {
+    const ust = i < db.length && i * ADIM >= ayar.isinma && db[i] > taban[i] + ayar.esik;
+    if (ust && bas < 0) bas = i;
+    if (!ust && bas >= 0) { parcalar.push([bas, i]); bas = -1; }
+  }
+  // yakın parçaları birleştir
+  const bir = [];
+  for (const p of parcalar) {
+    const o = bir.at(-1);
+    if (o && (p[0] - o[1]) * ADIM < ayar.birlesme) o[1] = p[1]; else bir.push([...p]);
+  }
+  return bir.map(([a, b]) => {
+    let tepe = a, guc = -Infinity;
+    for (let i = a; i < b; i++) { const g = db[i] - taban[i]; if (g > guc) { guc = g; tepe = i; } }
+    return { bas: a * ADIM, son: b * ADIM, sure: (b - a) * ADIM, guc, tepe: tepe * ADIM, kaynak: 'ses' };
+  }).filter(o => o.sure >= ayar.enAz && o.sure <= ayar.enCok);
+}
+
+// Elle "güldüler" dokunuşları. Bir ses kahkahasına 1,5 sn'den yakın dokunuş aynı kahkaha sayılır
+const DOKUNUS_SURE = 1000;
+function birlestir(sesOlaylari, dokunuslar) {
+  const sonuc = sesOlaylari.map(o => ({ ...o }));
+  for (const t of [...dokunuslar].sort((a, b) => a - b)) {
+    // yalnızca mikrofonun bulduğu kahkahalarla eşleştir: art arda iki dokunuş iki ayrı kahkahadır
+    const yakin = sonuc.find(o => o.kaynak === 'ses' && t >= o.bas - 1500 && t <= o.son + 1500);
+    if (yakin) { yakin.onayli = true; continue; }
+    sonuc.push({ bas: t, son: t + DOKUNUS_SURE, sure: DOKUNUS_SURE, guc: null, tepe: t, kaynak: 'dokunus' });
+  }
+  return sonuc.sort((a, b) => a.bas - b.bas);
+}
+
+// ---------- Özet ----------
+function sessizlikler(olaylar, bas, son) {
+  const l = [];
+  let t = bas;
+  for (const o of olaylar) {
+    if (o.bas > t) l.push({ bas: t, son: o.bas, sure: o.bas - t });
+    t = Math.max(t, o.son);
+  }
+  if (son > t) l.push({ bas: t, son, sure: son - t });
+  return l;
+}
+function ozet(olaylar, toplam, bolumBaslari = [], adlar = []) {
+  const dk = toplam / 60000;
+  const ses = olaylar.filter(o => o.guc !== null);
+  const sess = sessizlikler(olaylar, 0, toplam);
+  const sinirlar = [0, ...bolumBaslari.filter(b => b > 0 && b < toplam).sort((a, b) => a - b), toplam];
+  const bolumler = [];
+  for (let i = 0; i < sinirlar.length - 1; i++) {
+    const a = sinirlar[i], b = sinirlar[i + 1];
+    const ic = olaylar.filter(o => o.bas >= a && o.bas < b);
+    const s = sessizlikler(ic, a, b);
+    bolumler.push({
+      ad: adlar[i] || `Bölüm ${i + 1}`, bas: a, son: b, sure: b - a, sayi: ic.length,
+      dakikada: (b - a) > 0 ? ic.length / ((b - a) / 60000) : 0,
+      enUzunSessizlik: s.reduce((m, x) => Math.max(m, x.sure), 0),
+    });
+  }
+  return {
+    sayi: olaylar.length,
+    dakikada: dk > 0 ? olaylar.length / dk : 0,
+    gulmeOrani: toplam > 0 ? Math.min(1, olaylar.reduce((t, o) => t + o.sure, 0) / toplam) : 0,
+    enUzunSessizlik: sess.reduce((m, x) => (x.sure > m.sure ? x : m), { bas: 0, son: 0, sure: 0 }),
+    oluBolgeler: sess.filter(x => x.sure >= UZUN_SESSIZLIK),
+    enGuclu: ses.reduce((m, o) => (!m || o.guc > m.guc ? o : m), null),
+    bolumler,
+  };
+}
+
+// ---------- Örnek set (deneme için, tohumlu rastgele) ----------
+function ornekSet(tohum = 2012) {
+  let s = tohum;
+  const r = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const gauss = () => { let t = 0; for (let i = 0; i < 6; i++) t += r(); return t - 3; };
+  const toplam = 6 * 60000, n = toplam / ADIM;
+  const db = new Array(n);
+  // konuşma ve kısa nefes araları
+  let konusuyor = true, kalan = 0;
+  for (let i = 0; i < n; i++) {
+    if (--kalan <= 0) { konusuyor = !konusuyor; kalan = konusuyor ? 20 + Math.floor(r() * 80) : 4 + Math.floor(r() * 8); }
+    db[i] = (konusuyor ? -30 : -44) + gauss() * 1.6;
+  }
+  // bölümler: farklı tempoda kahkahalar
+  const bolumler = [0, 75000, 170000, 270000];
+  const adlar = ['Açılış', 'Kayınvalide', 'Otobüs', 'Kapanış'];
+  const araliklar = [14000, 9000, 26000, 8000];
+  const kahkahalar = [];
+  for (let b = 0; b < bolumler.length; b++) {
+    const son = bolumler[b + 1] ?? toplam;
+    for (let t = bolumler[b] + araliklar[b] * (0.6 + r() * 0.5); t < son - 3000; t += araliklar[b] * (0.6 + r() * 0.8)) {
+      const sure = 900 + r() * 2600, guc = 12 + r() * 10;
+      kahkahalar.push({ bas: Math.round(t / ADIM) * ADIM, sure: Math.round(sure / ADIM) * ADIM, guc });
+    }
+  }
+  for (const k of kahkahalar) {
+    const a = k.bas / ADIM, b = a + k.sure / ADIM;
+    for (let i = a; i < b && i < n; i++) {
+      const f = Math.min(1, (i - a + 1) / 4, (b - i) / 6); // hızlı yükselip yavaş sönen
+      db[i] = Math.max(db[i], -30 + k.guc * f + gauss());
+    }
+  }
+  return { db, toplam, bolumler: bolumler.slice(1), adlar, kahkahalar };
+}
+
+// ---- app.mjs ----
+
+const $ = id => document.getElementById(id);
+const ANAHTAR = 'kahkaha-sayaci-v1';
+const CANLI_PENCERE = 30000;
+
+// ---------- Durum ----------
+const bosGosteri = () => ({ mod: null, db: [], toplam: 0, bolumler: [], adlar: [], dokunuslar: [] });
+let g = bosGosteri();
+let taban = [];
+let ayar = { ...VARSAYILAN };
+let sonuc = { olaylar: [], z: ozet([], 0) };
+let kayit = null; // { baslangic, ses, analiz, akis, zamanlayici, tampon }
+
+// ---------- Biçimler ----------
+const sureYaz = ms => {
+  const s = Math.max(0, Math.round(ms / 1000)), dk = Math.floor(s / 60), sa = Math.floor(dk / 60);
+  return sa ? `${sa}:${String(dk % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${dk}:${String(s % 60).padStart(2, '0')}`;
+};
+const sn = ms => `${(ms / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} sn`;
+const ondalik = (x, b = 1) => x.toLocaleString('tr-TR', { minimumFractionDigits: b, maximumFractionDigits: b });
+
+// ---------- Saklama ----------
+function kaydet() {
+  try {
+    localStorage.setItem(ANAHTAR, JSON.stringify({
+      ayar: { esik: ayar.esik, enAz: ayar.enAz, birlesme: ayar.birlesme },
+      g: { ...g, db: g.db.map(v => Math.round(v * 10)) },
+    }));
+  } catch { /* depolama dolu ya da kapalı: sessizce geç */ }
+}
+function yukle() {
+  try {
+    const v = JSON.parse(localStorage.getItem(ANAHTAR) || 'null');
+    if (!v) return;
+    Object.assign(ayar, v.ayar || {});
+    if (v.g && Array.isArray(v.g.db)) { g = { ...bosGosteri(), ...v.g, db: v.g.db.map(x => x / 10) }; taban = tabanEkle(g.db, []); }
+  } catch { /* bozuk kayıt: boş başla */ }
+}
+
+// ---------- Hesap ----------
+function hesapla() {
+  const ses = g.db.length ? olaylarBul(g.db, ayar, taban) : [];
+  const olaylar = birlestir(ses, g.dokunuslar);
+  sonuc = { olaylar, z: ozet(olaylar, g.toplam, g.bolumler, g.adlar) };
+}
+
+// ---------- Kayıt ----------
+async function mikrofonlaBasla() {
+  $('mikHata').hidden = true;
+  if (!navigator.mediaDevices?.getUserMedia) return mikHata('Bu tarayıcı mikrofona izin vermiyor. "Sadece dokunarak say" ile devam edebilirsin.');
+  let akis;
+  try {
+    // tarayıcının ses düzeltmeleri kahkahayı bastırmasın diye kapalı
+    akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    return mikHata(e && e.name === 'NotAllowedError'
+      ? 'Mikrofon izni verilmedi. Adres çubuğundaki izin simgesinden açabilir ya da "Sadece dokunarak say" ile devam edebilirsin.'
+      : 'Mikrofon açılamadı. Sayfayı dosyadan açtıysan bazı tarayıcılar mikrofona izin vermez; "Sadece dokunarak say" ile devam edebilirsin.');
+  }
+  const ses = new (window.AudioContext || window.webkitAudioContext)();
+  const analiz = ses.createAnalyser();
+  analiz.fftSize = 2048;
+  ses.createMediaStreamSource(akis).connect(analiz);
+  basla('mikrofon', { ses, analiz, akis, tampon: new Float32Array(analiz.fftSize) });
+}
+function mikHata(m) { $('mikHata').textContent = m; $('mikHata').hidden = false; }
+
+function basla(mod, ek = {}) {
+  g = bosGosteri(); g.mod = mod; taban = [];
+  kayit = { baslangic: performance.now(), say: 0, ...ek };
+  kayit.zamanlayici = setInterval(tik, ADIM);
+  kayit.kayitZamanlayici = setInterval(kaydet, 10000);
+  guncelle();
+}
+
+function tik() {
+  if (!kayit) return;
+  const gecen = performance.now() - kayit.baslangic;
+  if (kayit.analiz) {
+    kayit.analiz.getFloatTimeDomainData(kayit.tampon);
+    const d = dbFS(kayit.tampon);
+    // sekme arka plandayken zamanlayıcı yavaşlar: kaçan dilimleri son ölçümle doldur ki zaman ekseni kaymasın
+    const hedef = Math.floor(gecen / ADIM);
+    while (g.db.length < hedef) g.db.push(d);
+    tabanEkle(g.db, taban, ayar);
+    g.toplam = g.db.length * ADIM;
+  } else g.toplam = gecen;
+  if (++kayit.say % 20 === 0) { hesapla(); sonuclariCiz(); }
+  canliGuncelle();
+}
+
+function durdur() {
+  if (!kayit) return;
+  clearInterval(kayit.zamanlayici); clearInterval(kayit.kayitZamanlayici);
+  kayit.akis?.getTracks().forEach(t => t.stop());
+  kayit.ses?.close();
+  kayit = null;
+  kaydet(); guncelle();
+}
+
+function simdi() { return kayit ? (kayit.analiz ? g.db.length * ADIM : performance.now() - kayit.baslangic) : 0; }
+
+function guldu() {
+  if (!kayit) return;
+  g.dokunuslar.push(Math.round(simdi()));
+  const d = $('guldu'); d.classList.add('parla'); setTimeout(() => d.classList.remove('parla'), 180);
+  hesapla(); guncelle();
+}
+function yeniBolum() {
+  if (!kayit) return;
+  const t = Math.round(simdi());
+  if (t - (g.bolumler.at(-1) || 0) < 2000) return; // yanlışlıkla iki kez basma
+  g.bolumler.push(t);
+  hesapla(); guncelle();
+}
+
+// ---------- Çizim ----------
+// tuvali ekrandaki genişliğine ve ekranın piksel yoğunluğuna göre boyutlar; yazılar hep okunur boyda kalır
+function tuvalHazirla(c, yukseklik) {
+  const dpr = window.devicePixelRatio || 1, w = Math.round(c.clientWidth || c.width);
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(yukseklik * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(yukseklik * dpr); }
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, yukseklik);
+  return [ctx, w, yukseklik];
+}
+// dB değerini dikey konuma çevirir (−70 … −10 dB)
+const yDb = (d, h) => h - 14 - (Math.min(-10, Math.max(-70, d)) + 70) / 60 * (h - 28);
+
+function canliCiz() {
+  const c = $('canli'), [ctx, W, H] = tuvalHazirla(c, 180);
+  const son = kayit ? simdi() : g.toplam, bas = son - CANLI_PENCERE, x = t => (t - bas) / CANLI_PENCERE * W;
+  // ızgara
+  ctx.fillStyle = '#c9b9a0'; ctx.font = '11px Rubik, sans-serif';
+  for (const d of [-60, -40, -20]) {
+    ctx.strokeStyle = '#1f1214'; ctx.beginPath(); ctx.moveTo(0, yDb(d, H)); ctx.lineTo(W, yDb(d, H)); ctx.stroke();
+    ctx.fillText(`${d} dB`, 6, yDb(d, H) - 3);
+  }
+  // kahkahalar
+  for (const o of sonuc.olaylar) {
+    if (o.son < bas) continue;
+    ctx.fillStyle = o.kaynak === 'dokunus' ? 'rgba(95,215,255,.22)' : 'rgba(255,207,58,.22)';
+    ctx.fillRect(x(o.bas), 0, Math.max(3, x(o.son) - x(o.bas)), H);
+  }
+  if (g.db.length) {
+    const i0 = Math.max(0, Math.floor(bas / ADIM));
+    const cizgi = (f, renk, kesik) => {
+      ctx.strokeStyle = renk; ctx.lineWidth = 2; ctx.setLineDash(kesik ? [6, 5] : []); ctx.beginPath();
+      for (let i = i0; i < g.db.length; i++) { const px = x(i * ADIM), py = yDb(f(i), H); i === i0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    cizgi(i => taban[i], '#c9b9a0', true);
+    cizgi(i => taban[i] + ayar.esik, '#c8322b', true);
+    cizgi(i => g.db[i], '#ffcf3a', false);
+    if (kayit && son < ayar.isinma) { ctx.fillStyle = '#fff1d2'; ctx.font = '600 14px Rubik, sans-serif'; ctx.fillText('Salonun sesini öğreniyorum…', 14, 24); }
+  } else {
+    ctx.fillStyle = '#c9b9a0'; ctx.font = '600 14px Rubik, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(kayit ? 'Mikrofon kapalı: kahkahaları düğmeyle say.' : 'Dinlemeye başlayınca ses düzeyi burada akar.', W / 2, H / 2);
+    ctx.textAlign = 'left';
+    for (const t of g.dokunuslar) if (t > bas) { ctx.fillStyle = '#5fd7ff'; ctx.fillRect(x(t) - 2, H - 40, 4, 30); }
+  }
+}
+
+function cizelgeCiz() {
+  const c = $('cizelge'), [ctx, W, H] = tuvalHazirla(c, 240);
+  const ust = 26, alt = H - 22, z = sonuc.z, T = g.toplam;
+  if (!T) {
+    ctx.fillStyle = '#c9b9a0'; ctx.font = '600 15px Rubik, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Henüz gösteri yok. Dinlemeye başla ya da örnek gösteriyi yükle.', W / 2, H / 2); ctx.textAlign = 'left';
+    return;
+  }
+  const x = t => t / T * W;
+  // ölü bölgeler
+  ctx.fillStyle = 'rgba(200,50,43,.28)';
+  for (const s of z.oluBolgeler) ctx.fillRect(x(s.bas), ust, x(s.son) - x(s.bas), alt - ust);
+  // ses düzeyi: piksel başına en yüksek değer
+  if (g.db.length) {
+    ctx.fillStyle = 'rgba(201,185,160,.16)';
+    const n = g.db.length;
+    for (let px = 0; px < W; px++) {
+      const a = Math.floor(px / W * n), b = Math.max(a + 1, Math.floor((px + 1) / W * n));
+      let m = -Infinity; for (let i = a; i < b && i < n; i++) m = Math.max(m, g.db[i]);
+      const y = yDb(m, H - 8); ctx.fillRect(px, Math.max(ust, y), 1, alt - Math.max(ust, y));
+    }
+  }
+  // kahkahalar: yükseklik = güç
+  const enGuc = Math.max(20, ...sonuc.olaylar.map(o => o.guc || 0));
+  for (const o of sonuc.olaylar) {
+    const h = o.guc === null ? (alt - ust) * 0.55 : (alt - ust) * (0.25 + 0.75 * o.guc / enGuc);
+    ctx.fillStyle = o.kaynak === 'dokunus' ? '#5fd7ff' : '#ffcf3a';
+    ctx.fillRect(x(o.bas), alt - h, Math.max(2, x(o.son) - x(o.bas)), h);
+  }
+  // en güçlü kahkaha
+  if (z.enGuclu) {
+    const px = x(z.enGuclu.bas), h = (alt - ust) * (0.25 + 0.75 * z.enGuclu.guc / enGuc);
+    ctx.fillStyle = '#fff1d2'; ctx.font = '600 12px Rubik, sans-serif';
+    ctx.textAlign = px > W - 90 ? 'right' : 'left';
+    ctx.fillText('★ en güçlü', px + (px > W - 90 ? -4 : 6), Math.max(ust + 12, alt - h + 10)); ctx.textAlign = 'left';
+  }
+  // bölüm sınırları ve adları
+  ctx.font = '600 12px Rubik, sans-serif';
+  z.bolumler.forEach((b, i) => {
+    const px = x(b.bas);
+    if (i) { ctx.strokeStyle = '#fff1d2'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px, 4); ctx.lineTo(px, alt); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.fillStyle = '#ffcf3a';
+    const gen = x(b.son) - px - 8;
+    let ad = b.ad; while (ad.length > 1 && ctx.measureText(ad).width > gen) ad = ad.slice(0, -2) + '…';
+    if (gen > 14) ctx.fillText(ad, px + 5, 15);
+  });
+  // zaman ekseni
+  ctx.fillStyle = '#c9b9a0'; ctx.font = '11px Rubik, sans-serif';
+  const adimDk = [1, 2, 5, 10, 15, 30, 60].find(a => T / 60000 / a <= 8) || 120;
+  for (let t = 0; t <= T; t += adimDk * 60000) {
+    ctx.textAlign = t === 0 ? 'left' : t > T - 30000 ? 'right' : 'center';
+    ctx.fillText(sureYaz(t), t === 0 ? 2 : x(t), H - 6);
+  }
+  ctx.textAlign = 'left';
+}
+
+// ---------- Ekran ----------
+function sonuclariCiz() {
+  const z = sonuc.z, var_ = g.toplam > 0;
+  $('kSayi').textContent = var_ ? z.sayi : '–';
+  $('kDakika').textContent = var_ ? ondalik(z.dakikada) : '–';
+  $('kSessiz').textContent = var_ ? sureYaz(z.enUzunSessizlik.sure) : '–';
+  $('kOran').textContent = var_ ? `%${ondalik(z.gulmeOrani * 100)}` : '–';
+  $('canliSayi').textContent = z.sayi;
+  $('ozetCumle').innerHTML = ozetCumle();
+  bolumTablosu();
+  cizelgeCiz();
+}
+
+function ozetCumle() {
+  const z = sonuc.z;
+  if (!g.toplam) return 'Gösteri başlayınca sonuçlar burada belirir.';
+  const p = [];
+  p.push(`Gösteri <b>${sureYaz(g.toplam)}</b> sürdü; ortalama <b>${sn(z.sayi ? g.toplam / z.sayi : g.toplam)}</b> arayla bir kahkaha geldi.`);
+  if (z.enUzunSessizlik.sure > 0 && z.sayi) p.push(`En uzun sessizlik <b>${sureYaz(z.enUzunSessizlik.bas)}</b> ile <b>${sureYaz(z.enUzunSessizlik.son)}</b> arası.`);
+  if (z.oluBolgeler.length) p.push(`30 saniyeden uzun gülünmeyen <b>${z.oluBolgeler.length}</b> yer var; çizelgede kırmızı.`);
+  if (z.enGuclu) p.push(`En güçlü kahkaha <b>${sureYaz(z.enGuclu.bas)}</b> anında, olağan sesin <b>${ondalik(z.enGuclu.guc)} dB</b> üstünde.`);
+  const elle = sonuc.olaylar.filter(o => o.kaynak === 'dokunus').length;
+  if (elle && g.db.length) p.push(`<b>${elle}</b> kahkahayı mikrofon kaçırdı, sen saydın.`);
+  return p.join(' ');
+}
+
+function bolumTablosu() {
+  const b = sonuc.z.bolumler, tb = $('bolumler');
+  if (!g.toplam) { tb.innerHTML = '<tr><td colspan="5" class="not">Henüz bölüm yok. Dinlerken "Yeni bölüm başlat" ile gösteriyi parçalara ayırabilirsin.</td></tr>'; return; }
+  const enCok = Math.max(...b.map(x => x.dakikada));
+  const iyi = b.length > 1 ? b.indexOf(b.reduce((m, x) => (x.dakikada > m.dakikada ? x : m))) : -1;
+  const kotu = b.length > 1 ? b.indexOf(b.reduce((m, x) => (x.dakikada < m.dakikada ? x : m))) : -1;
+  // odaktaki ad kutusunu yeniden çizmeyelim (yazarken imleç kaçmasın)
+  const odak = document.activeElement?.dataset?.bolum;
+  if (odak !== undefined && tb.children.length === b.length) {
+    b.forEach((x, i) => { const r = tb.children[i]; r.className = i === iyi ? 'en-iyi' : i === kotu ? 'en-kotu' : ''; r.children[1].textContent = sureYaz(x.sure); r.children[2].textContent = x.sayi; r.children[3].innerHTML = dakikaHucre(x, enCok); r.children[4].textContent = sureYaz(x.enUzunSessizlik); });
+    return;
+  }
+  tb.innerHTML = '';
+  b.forEach((x, i) => {
+    const r = document.createElement('tr');
+    r.className = i === iyi ? 'en-iyi' : i === kotu ? 'en-kotu' : '';
+    const ad = document.createElement('input');
+    ad.value = x.ad; ad.dataset.bolum = i; ad.setAttribute('aria-label', `${i + 1}. bölümün adı`);
+    ad.addEventListener('input', () => { g.adlar[i] = ad.value.trim(); hesapla(); cizelgeCiz(); $('ozetCumle').innerHTML = ozetCumle(); kaydet(); });
+    const td = document.createElement('td'); td.append(ad); r.append(td);
+    r.insertAdjacentHTML('beforeend', `<td>${sureYaz(x.sure)}</td><td>${x.sayi}</td><td>${dakikaHucre(x, enCok)}</td><td class="gizle-dar">${sureYaz(x.enUzunSessizlik)}</td>`);
+    tb.append(r);
+  });
+}
+const dakikaHucre = (x, enCok) => `<span class="cubuk" style="width:${enCok > 0 ? Math.round(x.dakikada / enCok * 60) : 0}px"></span>${ondalik(x.dakikada)}`;
+
+function canliGuncelle() {
+  $('sure').textContent = sureYaz(simdi() || g.toplam);
+  canliCiz();
+}
+
+function guncelle() {
+  const k = !!kayit;
+  $('baslatDugmeleri').hidden = k; $('kayitDugmeleri').hidden = !k;
+  $('guldu').disabled = !k;
+  const d = $('durum');
+  d.textContent = k ? (kayit.analiz ? '● Dinliyor' : '● Sayıyor') : g.toplam ? 'Durdu' : 'Hazır';
+  d.classList.toggle('canli', k);
+  $('canliNot').hidden = g.mod === 'dokunus';
+  ayarYaz();
+  sonuclariCiz(); canliGuncelle();
+}
+
+function ayarYaz() {
+  $('esik').value = ayar.esik; $('esikYaz').textContent = `${ayar.esik} dB`;
+  $('enAz').value = ayar.enAz; $('enAzYaz').textContent = sn(ayar.enAz);
+  $('birlesme').value = ayar.birlesme; $('birlesmeYaz').textContent = ayar.birlesme ? sn(ayar.birlesme) : 'kapalı';
+}
+
+function ozetMetni() {
+  const z = sonuc.z, satir = [`Kahkaha Sayacı: ${sureYaz(g.toplam)} gösteri`,
+    `${z.sayi} kahkaha · dakikada ${ondalik(z.dakikada)} · en uzun sessizlik ${sureYaz(z.enUzunSessizlik.sure)} · gülmeyle geçen %${ondalik(z.gulmeOrani * 100)}`, ''];
+  for (const b of z.bolumler) satir.push(`${b.ad}: ${sureYaz(b.sure)}, ${b.sayi} kahkaha, dakikada ${ondalik(b.dakikada)}`);
+  return satir.join('\n');
+}
+
+// ---------- Olaylar ----------
+$('mikBaslat').addEventListener('click', mikrofonlaBasla);
+$('elBaslat').addEventListener('click', () => { $('mikHata').hidden = true; basla('dokunus'); });
+$('durdur').addEventListener('click', durdur);
+$('guldu').addEventListener('click', guldu);
+$('bolum').addEventListener('click', yeniBolum);
+function ornegiYukle() {
+  const s = ornekSet();
+  g = { mod: 'ornek', db: s.db, toplam: s.toplam, bolumler: s.bolumler, adlar: s.adlar, dokunuslar: [] };
+  taban = tabanEkle(g.db, []);
+  hesapla(); kaydet(); guncelle();
+}
+$('ornek').addEventListener('click', ornegiYukle);
+$('sil').addEventListener('click', () => {
+  if (g.toplam && !confirm('Bu gösterinin bütün sayıları silinsin mi?')) return;
+  durdur(); g = bosGosteri(); taban = []; localStorage.removeItem(ANAHTAR); hesapla(); guncelle();
+});
+for (const id of ['esik', 'enAz', 'birlesme']) {
+  $(id).addEventListener('input', () => { ayar[id] = Number($(id).value); hesapla(); kaydet(); guncelle(); });
+}
+$('kopyala').addEventListener('click', async () => {
+  const m = ozetMetni(), n = $('kopyaNot');
+  try { await navigator.clipboard.writeText(m); n.textContent = 'Özet kopyalandı.'; }
+  catch {
+    const t = document.createElement('textarea'); t.value = m; document.body.append(t); t.select();
+    n.textContent = document.execCommand('copy') ? 'Özet kopyalandı.' : 'Kopyalanamadı; tarayıcı izin vermedi.'; t.remove();
+  }
+  n.hidden = false; setTimeout(() => { n.hidden = true; }, 2500);
+});
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || !kayit || /INPUT|TEXTAREA|BUTTON/.test(document.activeElement?.tagName)) return;
+  e.preventDefault(); guldu();
+});
+window.addEventListener('resize', () => { cizelgeCiz(); canliCiz(); });
+window.addEventListener('beforeunload', () => { if (kayit) kaydet(); });
+
+yukle();
+hesapla();
+guncelle();
+// adres #ornek ile biterse örnek gösteri açılır (paylaşmak ve denemek için)
+if (location.hash === '#ornek') { ornegiYukle(); history.replaceState(null, '', location.pathname + location.search); }
+</script>
+</body>
+</html>

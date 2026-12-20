@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0709">
+  <title>Kahkaha Sayacı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>/*STIL*/</style>
+</head>
+<body>
+  <header>
+    <h1>😂 Kahkaha Sayacı</h1>
+    <p>Sahnedeyken telefonu bir kenara koy: salonun sesini dinleyip kahkahaları sayıyor. Gösteri bitince hangi bölümde dakikada kaç kahkaha aldığını, en uzun sessizliğin nerede olduğunu ve hangi esprinin en çok güldürdüğünü gösteriyor.</p>
+  </header>
+
+  <main>
+    <section class="sol">
+      <div class="kart vurgu" id="dinleKart">
+        <div class="baslik">
+          <h2>1. Gösteriyi dinle</h2>
+          <span class="rozet" id="durum">Hazır</span>
+        </div>
+        <div class="dugmeler" id="baslatDugmeleri">
+          <button id="mikBaslat">🎙️ Mikrofonla dinle</button>
+          <button id="elBaslat" class="ikinci">👆 Sadece dokunarak say</button>
+          <button id="ornek" class="ikinci">🎭 Örnek gösteriyi yükle</button>
+        </div>
+        <div class="dugmeler" id="kayitDugmeleri" hidden>
+          <button id="bolum" class="ikinci">🔖 Yeni bölüm başlat</button>
+          <button id="durdur" class="ikinci">⏹ Durdur</button>
+        </div>
+        <p class="uyari" id="mikHata" hidden></p>
+        <div class="sure-satir">
+          <div class="saat" id="sure">0:00</div>
+          <div class="canli-sayi"><b id="canliSayi">0</b> kahkaha</div>
+        </div>
+        <canvas id="canli" width="720" height="200" aria-label="Son 30 saniyenin ses düzeyi"></canvas>
+        <p class="not" id="canliNot">Son 30 saniye. Sarı çizgi salonun sesi, kesik çizgi olağan ses, kırmızı kesik çizgi kahkaha eşiği. Eşiği geçen yerler sarıyla boyanır.</p>
+        <button id="guldu" class="buyuk" disabled>😂 Güldüler!</button>
+        <p class="not">Mikrofon kaçırırsa ya da sadece dokunarak sayıyorsan bu düğmeye (ya da boşluk tuşuna) bas. Mikrofonun zaten bulduğu bir kahkahaya basarsan aynı kahkaha iki kez sayılmaz.</p>
+      </div>
+
+      <div class="kart" id="ayarKart">
+        <h2>Hassasiyet</h2>
+        <label>Kahkaha eşiği: olağan sesin ne kadar üstü?
+          <output id="esikYaz"></output>
+          <input type="range" id="esik" min="4" max="20" step="1">
+        </label>
+        <div class="iki-sutun">
+          <label>En kısa kahkaha
+            <output id="enAzYaz"></output>
+            <input type="range" id="enAz" min="100" max="1500" step="50">
+          </label>
+          <label>Bu kadar arayla gelen sesler tek kahkaha
+            <output id="birlesmeYaz"></output>
+            <input type="range" id="birlesme" min="0" max="1500" step="50">
+          </label>
+        </div>
+        <p class="not">Ayarları değiştirince bütün gösteri yeniden sayılır; kayıt silinmez. Salon kalabalıksa ve alkış çoksa eşiği yükselt; küçük bir salonda düşür.</p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart" id="sonucKart">
+        <div class="baslik">
+          <h2>2. Sonuç</h2>
+          <button id="kopyala" class="ikinci">📋 Özeti kopyala</button>
+        </div>
+        <div class="kutular">
+          <div class="kutu"><span>Kahkaha</span><b id="kSayi">–</b></div>
+          <div class="kutu"><span>Dakikada</span><b id="kDakika">–</b></div>
+          <div class="kutu"><span>En uzun sessizlik</span><b id="kSessiz">–</b></div>
+          <div class="kutu"><span>Gülmeyle geçen</span><b id="kOran">–</b></div>
+        </div>
+        <p class="not" id="ozetCumle"></p>
+        <span class="kopya-not not" id="kopyaNot" hidden></span>
+      </div>
+
+      <div class="kart" id="cizelgeKart">
+        <h2>3. Gösteri çizelgesi</h2>
+        <canvas id="cizelge" width="900" height="260" aria-label="Bütün gösterinin kahkaha çizelgesi"></canvas>
+        <div class="lejant">
+          <span><i class="l-kahkaha"></i>Kahkaha (yüksekliği gücü)</span>
+          <span><i class="l-dokunus"></i>Elle sayılan</span>
+          <span><i class="l-olu"></i>30 sn'den uzun sessizlik</span>
+        </div>
+      </div>
+
+      <div class="kart" id="bolumKart">
+        <h2>4. Bölüm bölüm</h2>
+        <div class="tablo-kutu">
+          <table>
+            <thead><tr><th>Bölüm</th><th>Süre</th><th>Kahkaha</th><th>Dakikada</th><th class="gizle-dar">En uzun ara</th></tr></thead>
+            <tbody id="bolumler"></tbody>
+          </table>
+        </div>
+        <p class="not">Bölüm adlarına tıklayıp değiştirebilirsin. En çok güldüren bölüm yeşil, en az güldüren kırmızı.</p>
+      </div>
+
+      <div class="kart" id="gizlilikKart">
+        <h2>Ses nereye gidiyor?</h2>
+        <p class="not">Hiçbir yere. Sayfa ses kaydetmiyor; her 50 milisaniyede bir yalnızca <b>ne kadar gürültü olduğunu</b> tek bir sayı olarak tutuyor. Bu sayılardan konuşma geri çıkarılamaz. Sayılar sadece senin tarayıcında saklanıyor.</p>
+        <button id="sil" class="ikinci">🗑️ Gösteriyi sil</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">/*BETIK*/</script>
+</body>
+</html>
